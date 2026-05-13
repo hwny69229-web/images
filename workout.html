@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>GYM COURSE</title>
+    <style>
+        :root {
+            --primary: #ff0000;
+            --bg: #000000;
+            --card: #111111;
+            --text: #ffffff;
+            --border: #222222;
+            --accent-bg: #1a1a1a;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: -apple-system, system-ui, Roboto, sans-serif;
+            padding-bottom: 100px;
+            line-height: 1.4;
+        }
+
+        header {
+            padding: 30px 15px 15px;
+            text-align: center;
+            border-bottom: 1px solid var(--border);
+        }
+
+        header h1 {
+            font-size: 26px;
+            font-weight: 900;
+            color: var(--primary);
+            letter-spacing: 2px;
+        }
+
+        /* قواطع الأيام */
+        .day-divider {
+            background: var(--primary);
+            color: white;
+            padding: 10px 15px;
+            font-size: 16px;
+            font-weight: 900;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+            margin-top: 10px;
+        }
+
+        .container {
+            padding: 15px;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        /* بطاقة التمرين */
+        .exercise-card {
+            background: var(--card);
+            border-radius: 12px;
+            margin-bottom: 30px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+
+        .ex-header {
+            padding: 15px;
+            font-size: 18px;
+            font-weight: 800;
+            border-bottom: 1px solid var(--border);
+            background: #151515;
+        }
+
+        .img-container {
+            width: 100%;
+            background: #000;
+            display: flex;
+            justify-content: center;
+        }
+
+        .img-container img {
+            width: 100%;
+            height: auto;
+            max-height: 350px;
+            object-fit: contain;
+            display: block;
+        }
+
+        .tech-tip {
+            padding: 12px 15px;
+            font-size: 13px;
+            color: #999;
+            background: #0a0a0a;
+            border-right: 3px solid var(--primary);
+            margin: 10px 0;
+        }
+
+        .input-row {
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #181818;
+        }
+
+        .input-row label {
+            font-size: 12px;
+            font-weight: bold;
+            color: #777;
+        }
+
+        input[type="number"] {
+            width: 100px;
+            height: 45px;
+            background: #000;
+            border: 1px solid #333;
+            color: var(--primary);
+            font-size: 22px;
+            font-weight: 900;
+            text-align: center;
+            border-radius: 8px;
+            outline: none;
+        }
+
+        /* صفحة الأوزان */
+        .weights-page {
+            display: none;
+            padding: 15px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .weight-item {
+            background: var(--card);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid var(--border);
+        }
+
+        .weight-item span:first-child { font-weight: bold; color: #ccc; }
+        .weight-item span:last-child { color: var(--primary); font-weight: 900; font-size: 1.2rem; }
+
+        /* شريط التنقل السفلي */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 70px;
+            background: rgba(10, 10, 10, 0.95);
+            backdrop-filter: blur(15px);
+            border-top: 1px solid var(--border);
+            display: flex;
+            z-index: 2000;
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+
+        .nav-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #555;
+            font-size: 12px;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .nav-item.active {
+            color: var(--primary);
+        }
+
+        .nav-icon {
+            font-size: 20px;
+            margin-bottom: 4px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        #toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: white;
+            color: black;
+            padding: 10px 30px;
+            border-radius: 50px;
+            font-weight: bold;
+            display: none;
+            z-index: 5000;
+        }
+    </style>
+</head>
+<body>
+
+<div id="toast">SAVED</div>
+
+<header>
+    <h1>GYM COURSE</h1>
+</header>
+
+<!-- صفحة التمارين -->
+<div id="exercisesPage">
+    <div id="fullList"></div>
+</div>
+
+<!-- صفحة سجل الأوزان -->
+<div id="weightsPage" class="weights-page">
+    <h2 style="text-align: center; margin-bottom: 20px; color: var(--primary);">HISTORY LOG</h2>
+    <div id="historyList"></div>
+</div>
+
+<!-- الملاحة السفلية -->
+<div class="bottom-nav">
+    <div class="nav-item active" id="btnEx" onclick="showPage('ex')">
+        <span class="nav-icon">🏋️</span>
+        <span>التمارين</span>
+    </div>
+    <div class="nav-item" id="btnWeight" onclick="showPage('weight')">
+        <span class="nav-icon">📊</span>
+        <span>الأوزان</span>
+    </div>
+</div>
+
+<script>
+    const trainingData = [
+        { day: 'السبت (علوي A)', exercises: [
+            { id: 's1', n: 'Machine Chest Press', i: 'sat1.gif', t: 'الدفع من المرفق، الحفاظ على لوحي الكتف ملامسين للمقعد.' },
+            { id: 's2', n: 'Wide-Grip Lat Pulldown', i: 'sat2.gif', t: 'سحب المرفق للأسفل، عدم أرجحة الجذع، التركيز على الظهر.' },
+            { id: 's3', n: 'Machine Shoulder Press', i: 'sat3.gif', t: 'ثبات العمود الفقري، دفع الوزن للأعلى بتحكم كامل.' },
+            { id: 's4', n: 'Cable Triceps Pushdown', i: 'sat4.gif', t: 'تثبيت الكوع بجانب الجسم، الحركة في الساعد فقط.' }
+        ]},
+        { day: 'الأحد (سفلي A)', exercises: [
+            { id: 'u1', n: 'Leg Press', i: 'sun1.gif', t: 'عدم قفل الركبة في الأعلى، الدفع بوسط وباطن القدم.' },
+            { id: 'u2', n: 'Leg Extension', i: 'sun2.gif', t: 'ثبات الحوض، عصر العضلة الأمامية في قمة الحركة.' },
+            { id: 'u3', n: 'Standing Calf Raises', i: 'sun3.gif', t: 'النزول لأقصى نقطة، الصعود على رؤوس الأصابع بالكامل.' }
+        ]},
+        { day: 'الثلاثاء (علوي B)', exercises: [
+            { id: 't1', n: 'Incline Machine Press', i: 'tue1.gif', t: 'استهداف الصدر العلوي، زاوية الكوع 45 درجة.' },
+            { id: 't2', n: 'Seated Cable Row', i: 'tue2.gif', t: 'سحب الوزن للبطن مع عصر لوحي الكتف للخلف.' },
+            { id: 't3', n: 'Bicep Curls', i: 'tue3.gif', t: 'تحكم في مرحلة النزول، عدم استخدام قوة الاندفاع.' },
+            { id: 't4', n: 'Lateral Raises', i: 'tue4.gif', t: 'رفع الكوع لمستوى الكتف، الحفاظ على انثناء بسيط.' }
+        ]},
+        { day: 'الأربعاء (سفلي B)', exercises: [
+            { id: 'w1', n: 'Lying Leg Curls', i: 'wed1.gif', t: 'ثبات الخصر، سحب الكعب باتجاه المؤخرة ببطء.' },
+            { id: 'w2', n: 'Abdominal Crunches', i: 'wed2.gif', t: 'تقليص عضلات البطن، تجنب شد الرقبة باليدين.' }
+        ]}
+    ];
+
+    function renderExercises() {
+        const list = document.getElementById('fullList');
+        list.innerHTML = trainingData.map(group => `
+            <div class="day-divider">${group.day}</div>
+            <div class="container">
+                ${group.exercises.map(ex => `
+                    <div class="exercise-card">
+                        <div class="ex-header">${ex.n}</div>
+                        <div class="img-container">
+                            <img src="${ex.i}" alt="${ex.n}" loading="lazy" onerror="this.src='https://via.placeholder.com/400x250/111/ff0000?text=GIF+Loading...'">
+                        </div>
+                        <div class="tech-tip">${ex.t}</div>
+                        <div class="input-row">
+                            <label>SET WEIGHT (KG)</label>
+                            <input type="number" id="in_${ex.id}" value="${localStorage.getItem('gym_'+ex.id) || ''}" onchange="saveSingle('${ex.id}', this.value)" inputmode="decimal">
+                        </div>
+                    </div>
+                `).join('')}
+            </div>
+        `).join('');
+    }
+
+    function saveSingle(id, val) {
+        localStorage.setItem('gym_' + id, val);
+        showToast();
+    }
+
+    function showToast() {
+        const t = document.getElementById('toast');
+        t.style.display = 'block';
+        setTimeout(() => t.style.display = 'none', 1000);
+    }
+
+    function showPage(p) {
+        const exPage = document.getElementById('exercisesPage');
+        const wPage = document.getElementById('weightsPage');
+        const btnEx = document.getElementById('btnEx');
+        const btnWeight = document.getElementById('btnWeight');
+
+        if(p === 'ex') {
+            exPage.style.display = 'block';
+            wPage.style.display = 'none';
+            btnEx.classList.add('active');
+            btnWeight.classList.remove('active');
+        } else {
+            exPage.style.display = 'none';
+            wPage.style.display = 'block';
+            btnEx.classList.remove('active');
+            btnWeight.classList.add('active');
+            renderHistory();
+        }
+        window.scrollTo(0,0);
+    }
+
+    function renderHistory() {
+        const history = document.getElementById('historyList');
+        let html = '';
+        trainingData.forEach(group => {
+            html += `<h3 style="color: #555; margin: 15px 0 5px;">${group.day}</h3>`;
+            group.exercises.forEach(ex => {
+                const val = localStorage.getItem('gym_' + ex.id);
+                if(val) {
+                    html += `<div class="weight-item"><span>${ex.n}</span><span>${val} kg</span></div>`;
+                }
+            });
+        });
+        history.innerHTML = html || '<p style="text-align:center; color:#555;">لا توجد أوزان محفوظة بعد.</p>';
+    }
+
+    window.onload = renderExercises;
+</script>
+</body>
+</html>
